@@ -2450,6 +2450,8 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 				pythonRequests, commandName, obj, sendTime);
 			if (matchedResult.completedRequest !== null) {
 				this._map.CallPythonScriptRequests = matchedResult.remainingRequests;
+				// Overten: comments the host script added still arrive just after its result (see CommentListSection).
+				this._map.CallPythonScriptDoneAt = sendTime;
 				window.app.console.log('[CallPythonScript][' + new Date(sendTime).toISOString() + '] delivering result', {
 					commandName: commandName,
 					elapsedMs: sendTime - matchedResult.completedRequest.requestedAt,

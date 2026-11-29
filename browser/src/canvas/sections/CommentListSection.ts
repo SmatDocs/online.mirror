@@ -2585,6 +2585,12 @@ export class CommentSection extends CanvasSectionObject {
 			var shouldOpenWizard = false;
 			// Change-tracking messages carry a redline instead of a comment.
 			var wePerformedAction = !changetrack && obj.comment.author === this.map.getViewName(app.map._docLayer._viewId);
+			// Overten: a comment the agent's host script (CallPythonScript) adds is written in the user's own view,
+			// so it looks like ours. Opening the wizard for it takes the keyboard from the user mid-typing.
+			var hostScriptRequests = (<any>this.map).CallPythonScriptRequests;
+			var hostScriptDoneAt = (<any>this.map).CallPythonScriptDoneAt || 0;
+			if ((Array.isArray(hostScriptRequests) && hostScriptRequests.length > 0) || Date.now() - hostScriptDoneAt < 2000)
+				wePerformedAction = false;
 
 			if ((<any>window).commentWizard || (action === 'Add' && wePerformedAction))
 				shouldOpenWizard = true;
