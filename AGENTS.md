@@ -175,3 +175,15 @@ reports and other deliverables. Adapt delivery to the actual interface.
 - Keep local/private files local. Use existing authorized web URLs when
   appropriate; do not upload or publish a file merely to obtain a link.
 - Pass this requirement to delegated agents too.
+
+# Branch map: work that is NOT on `main` but is useful (11 Dec 2026)
+
+Read this before starting. The default branch of this repository is **`overten/26.04`**, not `main`.
+
+- **`main`** is the untouched upstream Collabora Online line (last upstream commit 18 Nov 2026). Our work was built on the 26.04 release line, which is about 1,100 commits away from `main`: merging any of our branches into `main` conflicts in 33 to 105 files. Do not merge our work into `main`. To move to a newer upstream, port the changes below.
+- **`overten/26.04` (default, product line)** is the upstream release branch `distro/collabora/co-26.04` plus our product changes: product name Overten, branding off in production builds, comments and sidebar start hidden, no Collabora screen tour, legacy UNO API notice hidden, no per-user AI settings, admin console off unless a real password is set, a one-command build dependency installer, and the browser/WASM work below.
+- **Merged into `overten/26.04` on 11 Dec 2026** (kept as branches for history): `feat/browser-wasm-slim-20261114` (WASM build with packaged starter fonts, phone agent comments, local start script), `feat/browser-local-20261114` and `perf/tiles-20261114` (coalesced font catalogue requests and tile refreshes at editor start, skip absent branding, WOPI profiles without an avatar), `feat/hybrid-vector-20261115` and `feat/writer-backport-check-20261115` (shared session font bytes, read-only slide placement).
+- **NOT merged, useful, based on a newer upstream (about 790 upstream commits ahead of 26.04):** `feat/hybrid-slide-startup-20261115`, `feat/hybrid-writer-20261115` and `exp/hybrid-upstream-20261118`. They hold the hybrid Impress and Writer work: agent edits take priority while a slide opens, a revision-aware preview while vectors open, Writer font cache and native artifacts, and the Overten customisations ported onto upstream Writer rendering. A trial merge with `overten/26.04` has no text conflicts, but it has never been built. Port them when moving to a newer upstream.
+- **`distro/collabora/co-26.04`** is the upstream release branch with our oox fixes (chartex data labels, preset handle indexes, sub-path sizes, media start time).
+- **Product decision:** Nodius does not use Collabora for Word editing (owner, 13 Nov 2026); Nodius keeps its own Markdown editor. This code serves the separate Overten product.
+- **Disk:** the compiled build output (about 33 GB) was deleted on 11 Dec 2026. The next build starts from scratch and re-downloads third-party tarballs.
