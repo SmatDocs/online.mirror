@@ -46,6 +46,7 @@ exec "${SCRIPT_DIR}/coolwsd" \
   --o:cache_files.path="${CACHE_PATH}" \
   --o:storage.filesystem[@allow]=true \
   --o:security.enable_macros_execution=true \
+  --o:hide_legacy_script_warning=true \
   --o:ssl.enable=false \
   --o:ssl.termination=true \
   "${ADMIN_ARGS[@]}" \

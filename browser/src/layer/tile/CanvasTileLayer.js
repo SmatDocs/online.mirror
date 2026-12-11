@@ -290,6 +290,7 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 
 		this._msgQueue = [];
 		this._toolbarCommandValues = {};
+		this._fontListRequestedAt = 0;
 		this._previewInvalidations = [];
 
 		this._editorId = -1;
@@ -626,6 +627,14 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 	_getToolbarCommandsValues: function() {
 		for (var i = 0; i < this._map.unoToolbarCommands.length; i++) {
 			var command = this._map.unoToolbarCommands[i];
+			// Several startup controls ask for the same large font catalogue before
+			// its first response arrives. Share that response; allow later refreshes.
+			if (command === '.uno:CharFontName') {
+				const now = Date.now();
+				if (this._fontListRequestedAt && now - this._fontListRequestedAt < 10000)
+					continue;
+				this._fontListRequestedAt = now;
+			}
 			app.socket.sendMessage('commandvalues command=' + command);
 		}
 	},
@@ -1382,6 +1391,8 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 				this._map._textInput.setA11yHeadings(obj.commandValues);
 		}
 		else if (this._map.unoToolbarCommands.indexOf(obj.commandName) !== -1) {
+			if (obj.commandName === '.uno:CharFontName')
+				this._fontListRequestedAt = 0;
 			this._toolbarCommandValues[obj.commandName] = obj.commandValues;
 			this._map.fire('updatetoolbarcommandvalues', {
 				commandName: obj.commandName,
@@ -2439,6 +2450,8 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 				pythonRequests, commandName, obj, sendTime);
 			if (matchedResult.completedRequest !== null) {
 				this._map.CallPythonScriptRequests = matchedResult.remainingRequests;
+				// Overten: comments the host script added still arrive just after its result (see CommentListSection).
+				this._map.CallPythonScriptDoneAt = sendTime;
 				window.app.console.log('[CallPythonScript][' + new Date(sendTime).toISOString() + '] delivering result', {
 					commandName: commandName,
 					elapsedMs: sendTime - matchedResult.completedRequest.requestedAt,
@@ -2533,7 +2546,16 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 
 	_onTextSelectionMsg: function (textMsg) {
 		textMsg = textMsg.replace('textselection:', '').trim();
-		this.showTextSelection(this._getRawRectangles(textMsg));
+		const rawRectangles = this._getRawRectangles(textMsg);
+		// Core selects text in the document for a search match there, and leaves the document with
+		// no selected text for a match in a comment. So text selected in the document ends the
+		// match that an earlier search selected in a comment.
+		if (rawRectangles.length > 0) {
+			const commentList = app.sectionContainer.getSectionWithName(app.CSections.CommentList.name);
+			if (commentList)
+				commentList.clearCommentSearchHit();
+		}
+		this.showTextSelection(rawRectangles);
 	},
 
 	// Draws the selected text from its rectangles, each as [x, y, width, height] in twips, or
